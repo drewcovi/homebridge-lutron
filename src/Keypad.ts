@@ -41,9 +41,14 @@ export class Keypad extends Common<Leap.Keypad> implements Device {
                     button.name,
                 );
 
-            service.addLinkedService(labelService);
+            const CN = this.homebridge.hap.Characteristic.ConfiguredName;
 
+            if (!service.testCharacteristic?.(CN)) {
+                service.addCharacteristic(CN);
+            }
+            service.addLinkedService(labelService);
             service.setCharacteristic(this.homebridge.hap.Characteristic.Name, button.name);
+            service.setCharacteristic(this.homebridge.hap.Characteristic.ConfiguredName, button.name);
             service.setCharacteristic(this.homebridge.hap.Characteristic.ServiceLabelIndex, button.index);
 
             service.getCharacteristic(this.homebridge.hap.Characteristic.ProgrammableSwitchEvent).setProps({
