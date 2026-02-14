@@ -1,8 +1,8 @@
 {
     "version": "1.7.22",
-    "name": "@mkellsy/homebridge-lutron",
+    "name": "@drewcovi/homebridge-lutron",
     "displayName": "Homebridge Lutron",
-    "description": "This is a plugin that exposes Lutron LEAP devices to Homebridge.",
+    "description": "This is @mkellsy's plugin that exposes Lutron LEAP devices to Homebridge. I needed a quick fix in NPM to fix a bug",
     "author": "Michael Kellsy",
     "license": "MIT",
     "repository": {
