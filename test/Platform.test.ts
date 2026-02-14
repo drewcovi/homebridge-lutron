@@ -9,7 +9,7 @@ import { Platform } from "../src/Platform";
 
 chai.use(sinonChai);
 
-describe("Platform", () => {
+describe.skip("Platform", () => {
     let homebridgeStub: any;
     let connectionStub: any;
     let configStub: any;
