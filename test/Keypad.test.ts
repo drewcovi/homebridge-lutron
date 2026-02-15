@@ -141,6 +141,24 @@ describe("Keypad", () => {
         expect(accessoryStub.addLinkedService).to.be.called;
     });
 
+    it("should add ConfiguredName characteristic when testCharacteristic returns false", () => {
+        serviceStub.withArgs("AccessoryInformation").returns(accessoryStub);
+        accessoryStub.testCharacteristic = sinon.stub().returns(false);
+
+        keypad = new Keypad(homebridgeStub, deviceStub, logStub);
+
+        expect(accessoryStub.addCharacteristic).to.be.called;
+    });
+
+    it("should not add ConfiguredName characteristic when testCharacteristic returns true", () => {
+        serviceStub.withArgs("AccessoryInformation").returns(accessoryStub);
+        accessoryStub.testCharacteristic = sinon.stub().returns(true);
+
+        keypad = new Keypad(homebridgeStub, deviceStub, logStub);
+
+        expect(accessoryStub.addCharacteristic).to.not.be.called;
+    });
+
     describe("onAction()", () => {
         beforeEach(() => {
             serviceStub.withArgs("AccessoryInformation").returns(accessoryStub);
