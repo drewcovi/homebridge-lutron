@@ -1,13 +1,17 @@
-import proxyquire from "proxyquire";
-
 import chai, { expect } from "chai";
 import sinon from "sinon";
 import sinonChai from "sinon-chai";
+import { createRequire } from "module";
+import { fileURLToPath } from "url";
+import { dirname } from "path";
 
 import { DeviceType } from "@mkellsy/hap-device";
-import { Platform } from "../src/Platform";
 
 chai.use(sinonChai);
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const require = createRequire(import.meta.url);
 
 describe("Platform", () => {
     let homebridgeStub: any;
@@ -21,8 +25,8 @@ describe("Platform", () => {
     let characteristicStub: any;
     let accessoryStub: any;
 
-    let platform: Platform;
-    let platformType: typeof Platform;
+    let platform: any;
+    let platformType: any;
 
     const emit = (stub: any, event: string, ...payload: any[]) => {
         for (const callback of stub.callbacks[event] || []) {
@@ -31,27 +35,50 @@ describe("Platform", () => {
     };
 
     before(() => {
-        platformType = proxyquire("../src/Platform", {
-            "@mkellsy/leap-client": {
-                connect() {
-                    return {
-                        on(event: string, callback: Function) {
-                            if (connectionStub.callbacks[event] == null) {
-                                connectionStub.callbacks[event] = [];
-                            }
+        connectionStub = { callbacks: {} };
 
-                            connectionStub.callbacks[event].push(callback);
+        // Mock the @mkellsy/leap-client module before requiring Platform
+        const Module = require("module");
+        const originalRequire = Module.prototype.require;
 
-                            return this;
-                        },
-                    };
-                },
-            },
-        }).Platform;
+        Module.prototype.require = function (id: string) {
+            if (id === "@mkellsy/leap-client") {
+                return {
+                    connect() {
+                        return {
+                            on(event: string, callback: Function) {
+                                if (connectionStub.callbacks[event] == null) {
+                                    connectionStub.callbacks[event] = [];
+                                }
+
+                                connectionStub.callbacks[event].push(callback);
+
+                                return this;
+                            },
+                        };
+                    },
+                };
+            }
+            return originalRequire.apply(this, arguments as any);
+        };
+
+        // Clear the require cache for Platform to force re-evaluation with mocked module
+        delete require.cache[require.resolve("../src/Platform")];
+
+        // Now require Platform with the mocked leap-client
+        platformType = require("../src/Platform").Platform;
+
+        // Restore original require
+        Module.prototype.require = originalRequire;
+    });
+
+    after(() => {
+        // Clear cache after tests
+        delete require.cache[require.resolve("../src/Platform")];
     });
 
     beforeEach(() => {
-        connectionStub = { callbacks: {} };
+        connectionStub.callbacks = {};
 
         logStub = {
             info: sinon.stub(),
